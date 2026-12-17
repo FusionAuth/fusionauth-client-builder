@@ -185,8 +185,7 @@ void domainDSLBuilder() {
   String classPath = "${fusionAuthAppDir}/build/classes/test:${fusionAuthAppDir}/build/classes/main:${fusionAuthAppDir}/build/domain-builder/lib/*"
 
   var debug = switches.has("domain-debug") ? "debug" : ""
-  var home = appPb.environment().get("HOME")
-  ProcessBuilder domainBuilder = new ProcessBuilder("${home}/dev/java/current25/bin/java", "-cp", classPath,
+  ProcessBuilder domainBuilder = new ProcessBuilder("${miseJavaHome(fusionAuthAppDir.toFile())}/bin/java", "-cp", classPath,
                                                     "io.fusionauth.builders.DomainDSLBuilder",
                                                     fusionAuthAppDir.toString(),
                                                     inMonoRepo.toString(),
@@ -363,4 +362,22 @@ boolean cleanExecute(List<String> args) {
   process.consumeProcessOutput(System.out, System.err)
   process.waitFor()
   return process.exitValue() == 0
+}
+
+/**
+ * Resolves the JDK that mise configures for the given directory. This is intentionally not the JDK Savant happens to be running under.
+ */
+String miseJavaHome(File directory) {
+  def process = new ProcessBuilder("mise", "where", "java")
+      .directory(directory)
+      .start()
+  def stdout = process.inputStream.text.trim()
+  def stderr = process.errorStream.text
+  if (process.waitFor() != 0 || stdout.isEmpty()) {
+    fail("Unable to resolve the mise Java installation with [mise where java] in [${directory}]. Run [mise install --locked]. Details - stderr: ${stderr}")
+  }
+
+  // macOS Temurin installs keep the actual JDK under Contents/Home
+  def macHome = new File(stdout, "Contents/Home")
+  return macHome.isDirectory() ? macHome.absolutePath : stdout
 }

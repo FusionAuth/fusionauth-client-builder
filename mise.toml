@@ -1,0 +1,7 @@
+[tools]
+# build-openapi-yaml.rb in this repo needs ruby
+ruby = "3.4"
+
+# faster than compiling ruby from source, which is the default
+[settings.ruby]
+compile = false
