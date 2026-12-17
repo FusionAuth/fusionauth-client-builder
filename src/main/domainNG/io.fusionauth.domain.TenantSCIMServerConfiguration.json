@@ -9,6 +9,10 @@
       "className" : "java.util.UUID",
       "type" : "UUID"
     },
+    "groupsRateLimit" : {
+      "className" : "io.fusionauth.domain.RateLimitedRequestConfiguration",
+      "type" : "RateLimitedRequestConfiguration"
+    },
     "schemas" : {
       "className" : "java.util.Map",
       "type" : "Map",
@@ -25,7 +29,7 @@
       "type" : "UUID"
     }
   },
-  "imports" : [ "io.fusionauth.domain.Enableable", "io.fusionauth.domain.Buildable", "java.util.UUID", "java.util.Map", "java.lang.String" ],
+  "imports" : [ "io.fusionauth.domain.Enableable", "io.fusionauth.domain.Buildable", "java.util.UUID", "io.fusionauth.domain.RateLimitedRequestConfiguration", "java.util.Map", "java.lang.String" ],
   "interfaces" : [ {
     "className" : "io.fusionauth.domain.Buildable",
     "type" : "Buildable",

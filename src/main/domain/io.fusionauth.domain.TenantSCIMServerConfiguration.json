@@ -15,6 +15,9 @@
     "clientEntityTypeId" : {
       "type" : "UUID"
     },
+    "groupsRateLimit" : {
+      "type" : "RateLimitedRequestConfiguration"
+    },
     "schemas" : {
       "type" : "Map",
       "typeArguments" : [ {
