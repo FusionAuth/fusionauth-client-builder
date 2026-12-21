@@ -155,16 +155,16 @@ target(name: "release", description: "Release", dependsOn: ["clean", "int"]) {
 }
 
 /**
- * Execute `sb format` in the client library directory, relative to this directory
+ * Execute `mise run format` in the client library directory, relative to this directory
  */
 void formatClientLibrary(String clientLibrary) {
-  ProcessBuilder pb = new ProcessBuilder("sb", "format")
+  ProcessBuilder pb = new ProcessBuilder("mise", "run", "format")
   def file = new File("../" + clientLibrary)
   def process = pb.inheritIO().directory(file).start()
   process.consumeProcessOutput(System.out, System.err)
   process.waitFor()
   if (process.exitValue() != 0) {
-    fail("Unable to run `sb format` for client library [" + clientLibrary + "]")
+    fail("Unable to run `mise run format` for client library [" + clientLibrary + "]")
   }
 }
 
@@ -326,34 +326,6 @@ target(name: "build-all", description: "Builds all client libraries", dependsOn:
                                                                                   "build-typescript"]) {
 }
 
-
-// Still testing this to see if it will work with stdout and prompts, etc which are required for python. Perhaps we can configure all of this to
-// skip all requests for input or confirmations.
-//
-// Daniel: This is working, python requires interactive login, need to configure this credential, and then we should be able
-//        to call this target from CI during a release.
-//
-target(name: "publish-all", description: "Publish all client libraries") {
-  [
-      "java-client",
-      "netcore-client",
-      "openapi",
-      "php-client",
-      "python-client",
-      "ruby-client",
-      "typescript-client"
-  ].each { client ->
-    ProcessBuilder pb = new ProcessBuilder(
-        "sb", "publish")
-        .inheritIO()
-        .directory(new File("../fusionauth-${client}"))
-
-    def process = pb.start()
-    process.consumeProcessOutput(System.out, System.err)
-    process.waitFor()
-    return process.exitValue() == 0
-  }
-}
 
 boolean cleanExecute(List<String> args) {
   ProcessBuilder pb = new ProcessBuilder(args).inheritIO().directory(new File('.'))
