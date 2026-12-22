@@ -1,8 +1,0 @@
-{
-  "className" : "io.fusionauth.domain.webauthn.AttestationType",
-  "enum" : [ "basic", "self", "attestationCa", "anonymizationCa", "none" ],
-  "imports" : [ ],
-  "objectType" : "Enum",
-  "packageName" : "io.fusionauth.domain.webauthn",
-  "type" : "AttestationType"
-}

@@ -1,8 +1,0 @@
-{
-  "className" : "io.fusionauth.domain.oauth2.ClientAuthenticationPolicy",
-  "enum" : [ "Required", "NotRequired", "NotRequiredWhenUsingPKCE" ],
-  "imports" : [ ],
-  "objectType" : "Enum",
-  "packageName" : "io.fusionauth.domain.oauth2",
-  "type" : "ClientAuthenticationPolicy"
-}

@@ -1,8 +1,0 @@
-{
-  "className" : "io.fusionauth.domain.ContentStatus",
-  "enum" : [ "ACTIVE", "PENDING", "REJECTED" ],
-  "imports" : [ ],
-  "objectType" : "Enum",
-  "packageName" : "io.fusionauth.domain",
-  "type" : "ContentStatus"
-}

@@ -65,7 +65,6 @@ release = loadPlugin(id: "org.savantbuild.plugin:release-git:2.0.0")
 
 // Plugin settings
 clientLibrary.settings.debug = false
-//clientLibrary.settings.domainDirectory = Paths.get("src/main/domainNG")
 
 inMonoRepo = !Files.exists(project.directory.resolve("../fusionauth-ij"))
 fusionAuthAppDir = inMonoRepo ? project.directory.resolve("../../").normalize() : project.directory.resolve("../fusionauth-app").normalize()
@@ -116,12 +115,6 @@ target(name: "generateDomain", description: "Generates all of the json files for
       "io.fusionauth.jwt.domain.Type.json"
   ]
       .forEach({ Files.deleteIfExists(Paths.get("src/main/domain").resolve(it)) })
-
-  // Run the DomainDSLBuilder as well, ideally we would try and switch to this DSL to build the domain objects at some point.
-  // - The DomainDSLBuilder uses ASM the goal is to build a more complete DSL so we can optionally collapse extensions and polymorphic
-  //   classes in order to simplify all client domains that we build. For example some languages don't support polymorphic classes,
-  //   and it also complicates Deserialization for our IdPs etc. Simplifying of collapsing the domain may be useful.
-  domainDSLBuilder()
 }
 
 target(name: "idea", description: "Updates the IntelliJ IDEA module file") {
@@ -165,36 +158,6 @@ void formatClientLibrary(String clientLibrary) {
   process.waitFor()
   if (process.exitValue() != 0) {
     fail("Unable to run `mise run format` for client library [" + clientLibrary + "]")
-  }
-}
-
-void domainDSLBuilder() {
-  // This isn't ideal, and ideally this and all of the client builders would build
-  // after fusionauth-app. That would be correct I think, however since we are still building
-  // the FusionAuth Client for fusionauth-app in this repo, it is a bit of a chicken and egg
-  // problem. So we can build fusionauth-app here first to be sure
-  // we have the jars to build, or we could move all of this after.
-  ProcessBuilder appPb = new ProcessBuilder("sb", "clean", "compile")
-  def appProcess = appPb.inheritIO().directory(fusionAuthAppDir.toFile()).start()
-  appProcess.consumeProcessOutput(System.out, System.err)
-  appProcess.waitFor()
-  if (appProcess.exitValue() != 0) {
-    fail("Unable to run `sb compile` for fusionauth-app")
-  }
-
-  String classPath = "${fusionAuthAppDir}/build/classes/test:${fusionAuthAppDir}/build/classes/main:${fusionAuthAppDir}/build/domain-builder/lib/*"
-
-  var debug = switches.has("domain-debug") ? "debug" : ""
-  ProcessBuilder domainBuilder = new ProcessBuilder("${miseJavaHome(fusionAuthAppDir.toFile())}/bin/java", "-cp", classPath,
-                                                    "io.fusionauth.builders.DomainDSLBuilder",
-                                                    fusionAuthAppDir.toString(),
-                                                    inMonoRepo.toString(),
-                                                    debug)
-  def domainBuilderProcess = domainBuilder.inheritIO().directory(fusionAuthAppDir.toFile()).start()
-  domainBuilderProcess.consumeProcessOutput(System.out, System.err)
-  domainBuilderProcess.waitFor()
-  if (domainBuilderProcess.exitValue() != 0) {
-    fail("Unable to run DomainDSLBuilder.")
   }
 }
 
@@ -334,22 +297,4 @@ boolean cleanExecute(List<String> args) {
   process.consumeProcessOutput(System.out, System.err)
   process.waitFor()
   return process.exitValue() == 0
-}
-
-/**
- * Resolves the JDK that mise configures for the given directory. This is intentionally not the JDK Savant happens to be running under.
- */
-String miseJavaHome(File directory) {
-  def process = new ProcessBuilder("mise", "where", "java")
-      .directory(directory)
-      .start()
-  def stdout = process.inputStream.text.trim()
-  def stderr = process.errorStream.text
-  if (process.waitFor() != 0 || stdout.isEmpty()) {
-    fail("Unable to resolve the mise Java installation with [mise where java] in [${directory}]. Run [mise install --locked]. Details - stderr: ${stderr}")
-  }
-
-  // macOS Temurin installs keep the actual JDK under Contents/Home
-  def macHome = new File(stdout, "Contents/Home")
-  return macHome.isDirectory() ? macHome.absolutePath : stdout
 }

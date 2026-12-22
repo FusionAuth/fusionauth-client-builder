@@ -1,8 +1,0 @@
-{
-  "className" : "io.fusionauth.domain.oauth2.UserState",
-  "enum" : [ "Authenticated", "AuthenticatedNotRegistered", "AuthenticatedNotVerified", "AuthenticatedRegistrationNotVerified" ],
-  "imports" : [ ],
-  "objectType" : "Enum",
-  "packageName" : "io.fusionauth.domain.oauth2",
-  "type" : "UserState"
-}
